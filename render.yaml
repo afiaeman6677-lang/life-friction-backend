@@ -1,0 +1,35 @@
+# Render Blueprint for the LifeFriction API (the frontend is deployed separately).
+# Render dashboard -> New -> Blueprint -> pick this repo. Spec: https://render.com/docs/blueprint-spec
+#
+# After the first sync, add ONE Secret File in the service's Environment tab:
+#   filename: firebase-service-account.json   (contents: the Firebase service-account key)
+# Render mounts it at /etc/secrets/firebase-service-account.json (FIREBASE_CREDENTIALS below).
+
+services:
+  - type: web
+    name: lifefriction-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free                       # 512 MB RAM, sleeps after 15 min idle (~1 min cold start)
+    region: singapore                # closest Render region to Pakistan; can't be changed after creation
+    branch: main
+    healthCheckPath: /api/health     # 503 when models aren't loaded => a broken deploy never goes live
+    autoDeployTrigger: checksPass    # deploy only after the GitHub Actions CI checks pass
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: FIREBASE_PROJECT_ID
+        sync: false                  # your Firebase project id (asked once when the Blueprint is created)
+      - key: FIREBASE_CREDENTIALS
+        value: /etc/secrets/firebase-service-account.json
+      - key: CHAT_ENCRYPTION_KEY
+        generateValue: true          # random 256-bit key, created once. Never change it: old chats become unreadable
+      - key: CORS_ORIGINS
+        sync: false                  # frontend URL(s), comma-separated, e.g. https://lifefriction.vercel.app
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: "true"
+      - key: LLM_API_KEY
+        sync: false                  # optional; leave empty to use the scripted coach
+      - key: CRISIS_HELPLINE
+        sync: false                  # optional; helpline text for the crisis card (confirm with the psychologist)

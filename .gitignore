@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Firebase emulator / CLI
+*-debug.log
+.firebase/
+
+# Local config & secrets
+.env
+secrets/
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Trained models: regenerate with `uv run python -m training.train` (~5 s)
+artifacts/

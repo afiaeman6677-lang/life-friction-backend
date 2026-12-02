@@ -1,0 +1,10 @@
+# Docker build context = repo root. Allow-list only what the image needs.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!app/
+!training/
+!data/Student-Productivity-data.csv
+**/__pycache__
+**/*.pyc

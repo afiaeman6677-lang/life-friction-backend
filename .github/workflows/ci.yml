@@ -1,0 +1,72 @@
+# CI for the LifeFriction API. Render deploys only after these checks pass
+# (render.yaml: autoDeployTrigger: checksPass).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FIREBASE_TOOLS_VERSION: 14.12.1
+  FIREBASE_PROJECT: demo-lifefriction # demo-* = emulator-only project, never touches real Firebase
+
+jobs:
+  test:
+    name: Lint, train, tests on Firebase emulators
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/setup-java@v4 # Firestore emulator needs Java
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install -g firebase-tools@${{ env.FIREBASE_TOOLS_VERSION }}
+
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Lint and format check
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Train models
+        run: uv run python -m training.train
+      - name: Tests (Auth + Firestore emulators)
+        run: >
+          firebase emulators:exec --only auth,firestore --project "$FIREBASE_PROJECT"
+          "uv run pytest --cov=app --cov-report=term"
+
+  docker:
+    name: Docker image (build + smoke test, same image Render deploys)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t lifefriction-api:ci .
+      - name: Start container
+        # Emulator host vars only make the Firebase client skip real credentials; /api/health doesn't touch Firebase.
+        run: >
+          docker run -d --name api -p 8000:8000
+          -e ENVIRONMENT=development -e FIREBASE_PROJECT_ID="$FIREBASE_PROJECT"
+          -e FIRESTORE_EMULATOR_HOST=127.0.0.1:1 -e FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:1
+          lifefriction-api:ci
+      - name: Health check (models baked into the image and loadable)
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8000/api/health; then echo; break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/api/health | grep -q '"available":true'
+      - name: Memory usage (Render free plan = 512 MB)
+        run: docker stats --no-stream --format "{{.Name}} {{.MemUsage}}" api
+      - name: Container logs
+        if: always()
+        run: docker logs api
