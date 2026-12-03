@@ -1,5 +1,6 @@
 """Production configuration guards: a misconfigured deploy must fail at startup, not on first request."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -20,10 +21,14 @@ def no_emulators(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("FIREBASE_AUTH_EMULATOR_HOST", raising=False)
 
 
-def test_valid_production_config(no_emulators: None, tmp_path: Path) -> None:
+def _key(tmp_path: Path, project_id: str = PROD["firebase_project_id"]) -> Path:
     key = tmp_path / "sa.json"
-    key.write_text("{}")
-    s = Settings(**PROD, firebase_credentials=key, _env_file=None)
+    key.write_text(json.dumps({"type": "service_account", "project_id": project_id}))
+    return key
+
+
+def test_valid_production_config(no_emulators: None, tmp_path: Path) -> None:
+    s = Settings(**PROD, firebase_credentials=_key(tmp_path), _env_file=None)
     assert s.environment == "production" and not s.using_emulators
 
 
@@ -33,21 +38,26 @@ def test_valid_production_config(no_emulators: None, tmp_path: Path) -> None:
         ({"chat_encryption_key": None}, "CHAT_ENCRYPTION_KEY"),
         ({"firebase_project_id": "demo-lifefriction"}, "FIREBASE_PROJECT_ID"),
         ({"firebase_credentials": Path("/nope/missing.json")}, "FIREBASE_CREDENTIALS"),
+        # Deployed bug: display name entered instead of the project id -> every login rejected.
+        ({"firebase_project_id": "Life Friction"}, "belongs to project 'lifefriction-prod'"),
     ],
 )
 def test_production_guards(no_emulators: None, tmp_path: Path, override: dict, error: str) -> None:
-    key = tmp_path / "sa.json"
-    key.write_text("{}")
     with pytest.raises(ValidationError, match=error):
-        Settings(**{**PROD, "firebase_credentials": key, **override}, _env_file=None)
+        Settings(**{**PROD, "firebase_credentials": _key(tmp_path), **override}, _env_file=None)
+
+
+def test_production_refuses_invalid_key_file(no_emulators: None, tmp_path: Path) -> None:
+    key = tmp_path / "sa.json"
+    key.write_text("not json")
+    with pytest.raises(ValidationError, match="not a valid service-account JSON"):
+        Settings(**PROD, firebase_credentials=key, _env_file=None)
 
 
 def test_production_refuses_emulators(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("FIRESTORE_EMULATOR_HOST", "127.0.0.1:8085")
-    key = tmp_path / "sa.json"
-    key.write_text("{}")
     with pytest.raises(ValidationError, match="emulator"):
-        Settings(**PROD, firebase_credentials=key, _env_file=None)
+        Settings(**PROD, firebase_credentials=_key(tmp_path), _env_file=None)
 
 
 def test_render_generated_key_is_a_valid_fernet_key() -> None:

@@ -105,7 +105,7 @@ users/{uid}/chat/{id}             AI Coach messages (encrypted)
 users/{uid}/notifications/{key}   in-app notifications
 ```
 
-## Endpoints (all under `/api`, all need the Bearer token except `health`)
+## Endpoints (all under `/api`, all need the Bearer token except `health` and `coach/disclaimer`)
 
 | Area | Endpoints |
 |---|---|

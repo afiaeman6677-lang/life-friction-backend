@@ -49,7 +49,11 @@ def verify_id_token(token: str) -> dict[str, Any] | None:
     """Return the decoded claims, or None for any invalid / expired / malformed token."""
     try:
         return auth.verify_id_token(token, app=get_app(), clock_skew_seconds=10)
-    except (auth.InvalidIdTokenError, auth.ExpiredIdTokenError, auth.RevokedIdTokenError, ValueError):
+    except auth.ExpiredIdTokenError:
+        return None
+    except (auth.InvalidIdTokenError, auth.RevokedIdTokenError, ValueError) as e:
+        # Reason only (e.g. wrong audience / project); never the token itself.
+        log.warning("id_token_rejected reason=%s: %s", type(e).__name__, str(e)[:200])
         return None
     except auth.CertificateFetchError:
         log.exception("firebase_certificate_fetch_failed")

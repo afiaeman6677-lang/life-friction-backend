@@ -4,6 +4,7 @@ Every tunable business parameter from the SRS lives here so it can be changed
 without touching code (SRS 5.6 "implementation-specific items").
 """
 
+import json
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -78,6 +79,16 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "FIREBASE_CREDENTIALS must point to the service-account JSON in production "
                     "(on Render: Secret File -> /etc/secrets/firebase-service-account.json)"
+                )
+            # A mismatch makes Firebase reject EVERY ID token (wrong audience), so fail at startup instead.
+            try:
+                key_project = json.loads(self.firebase_credentials.read_text(encoding="utf-8")).get("project_id")
+            except (OSError, ValueError, AttributeError) as e:
+                raise ValueError("FIREBASE_CREDENTIALS is not a valid service-account JSON file") from e
+            if key_project != self.firebase_project_id:
+                raise ValueError(
+                    f"FIREBASE_PROJECT_ID is '{self.firebase_project_id}' but the service-account key belongs to "
+                    f"project '{key_project}'. Set FIREBASE_PROJECT_ID to the project ID (not the display name)."
                 )
         return self
 
