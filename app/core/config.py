@@ -16,6 +16,10 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
+def _unquote(v: str) -> str:
+    return v.strip().strip("\"'").strip()
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
@@ -59,11 +63,17 @@ class Settings(BaseSettings):
     # Shown on the crisis card (FR-21). Must be confirmed by the team/psychologist before launch.
     crisis_helpline: str | None = None
 
+    @field_validator("firebase_project_id", "firebase_credentials", "chat_encryption_key", mode="before")
+    @classmethod
+    def _strip_quotes(cls, v: object) -> object:
+        """Dashboards (e.g. Render) store values verbatim: `"life-friction"` would keep its quotes."""
+        return _unquote(v) if isinstance(v, str) else v
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:
         if isinstance(v, str) and not v.strip().startswith("["):
-            return [o.strip() for o in v.split(",") if o.strip()]
+            return [_unquote(o).rstrip("/") for o in v.split(",") if _unquote(o)]
         return v
 
     @model_validator(mode="after")

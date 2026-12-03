@@ -47,6 +47,18 @@ def test_production_guards(no_emulators: None, tmp_path: Path, override: dict, e
         Settings(**{**PROD, "firebase_credentials": _key(tmp_path), **override}, _env_file=None)
 
 
+def test_quoted_dashboard_values_are_unquoted(no_emulators: None, tmp_path: Path) -> None:
+    """Deployed bug: Render stored FIREBASE_PROJECT_ID as '"life-friction"' (quotes pasted from a .env file)."""
+    s = Settings(
+        **{**PROD, "firebase_project_id": ' "lifefriction-prod" '},
+        firebase_credentials=f'"{_key(tmp_path)}"',
+        cors_origins="\"https://app.example.com/\", 'http://localhost:3000'",
+        _env_file=None,
+    )
+    assert s.firebase_project_id == "lifefriction-prod"
+    assert s.cors_origins == ["https://app.example.com", "http://localhost:3000"]
+
+
 def test_production_refuses_invalid_key_file(no_emulators: None, tmp_path: Path) -> None:
     key = tmp_path / "sa.json"
     key.write_text("not json")
