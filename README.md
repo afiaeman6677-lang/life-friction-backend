@@ -107,6 +107,9 @@ users/{uid}/notifications/{key}   in-app notifications
 
 ## Endpoints (all under `/api`, all need the Bearer token except `health` and `coach/disclaimer`)
 
+**Frontend developers: start with [API-INTEGRATION.md](API-INTEGRATION.md)** (auth, flows, request
+values, dashboard response). Live interactive docs: https://lifefriction-api.onrender.com/api/docs
+
 | Area | Endpoints |
 |---|---|
 | Account | `GET/PATCH auth/me`, `POST auth/delete-account` (after re-entering the password) |
