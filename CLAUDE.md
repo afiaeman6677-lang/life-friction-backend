@@ -23,7 +23,7 @@ firebase emulators:start --only auth,firestore      # Auth :9099, Firestore :808
 
 uv sync                                   # install (Python 3.11, pinned by .python-version)
 cp .env.example .env                      # emulator settings by default
-uv run python -m training.train           # train models -> artifacts/v1 (needed for predictions, ~5 s)
+uv run python -m training.train           # train models -> artifacts/v2 (needed for predictions, ~10 s)
 uv run python -m training.predict --examples   # model prediction demo
 uv run uvicorn app.main:app --reload      # dev server, docs at http://localhost:8000/api/docs
 uv run pytest                             # must pass (API tests need the emulators)
@@ -75,9 +75,10 @@ training/          offline training (train.py), demo/manual prediction (predict.
 - **NFR-R1:** the log is committed before any ML runs, and an ML failure never loses the log. Analysis
   status is `ok | partial | unavailable`. If unavailable, it is retried on dashboard load, up to
   `MAX_ANALYSIS_ATTEMPTS` (3).
-- **CON-8 / training–inference consistency:** v1 models use only the 4 base inputs plus friction. Mood
-  and the derived features are stored and drive rules and insights, but they are **not** model inputs
-  until the models are retrained on the same schema.
+- **CON-8 / training–inference consistency (schema v2):** XGBoost friction uses the 4 base inputs
+  (sleep, stress, workload, progress). The two RFs use those + **mood** + one-hot friction. Derived
+  features (streaks, averages, risk) are stored and drive rules and insights, but they are **not**
+  model inputs, because no training data has them.
 - **Inputs:** sleep is 4–10 h in 0.5 h steps (FR-07). The enums in `app/domain/enums.py` are the exact
   UI labels.
 - **BR-05 Consistency:** `HS = HS − HS·HDP + (1−HS)·Log·HGP`, with HDP 0.025, HGP 0.15 and HS(0)=0
@@ -109,14 +110,20 @@ training/          offline training (train.py), demo/manual prediction (predict.
 - Change features or encoding only in `app/ml/schema.py`, and bump `SCHEMA_VERSION`. The registry
   refuses artifacts whose `feature_schema.json` doesn't match. After that, retrain.
 - Change weak-label thresholds only in `training/labeling.py`, and bump `RULESET_VERSION`.
+- Data: friction = Kaggle CSV + expert rules; productivity / focus = `data/survey_responses.csv`
+  (anonymised coded survey answers, built by `training/survey.py` from the Google Forms export).
+  Friction is deliberately NOT trained on the survey: its self-reported friction isn't learnable from
+  check-in inputs (team decision 2026-12-07, evidence in `metrics.json` → `friction.survey_check`).
+  Never commit raw survey exports (timestamps, free text); only the converter's output.
 - Training writes `artifacts/<version>/`: `xgb_friction.json`, `rf_productivity.joblib`,
   `rf_focus.joblib`, `feature_schema.json`, `metrics.json` and `model_card.md`. `MODEL_DIR` selects
   the version. Artifacts are git-ignored, so regenerate them rather than committing them.
 - The test split is locked before fitting, and preprocessing (assignment tertiles) is fitted on the
   train split only. Never tune on the test split.
-- Known data limitations (see the model card): Kaggle `focus_score` is
-  ~uncorrelated with the allowed inputs, and Low Motivation vs Distraction can't be separated at the
-  category level (`test_tc_m04` is a strict `xfail`). Report metrics honestly and don't claim otherwise.
+- Known data limitations (see the model card): ~200 survey rows, so RF scores are modest (productivity
+  CV macro-F1 ~0.49, focus ~0.37) and High is rare; Low Motivation vs Distraction can't be separated
+  at the category level (`test_tc_m04` is a strict `xfail`). Report metrics honestly and don't claim
+  otherwise. Tests assert "beats the majority baseline", not the SRS 0.75 target.
 
 ## Data changes (Firestore)
 

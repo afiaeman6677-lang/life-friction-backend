@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     max_behavior_types: int = 2  # BR-07
 
     # --- ML ---
-    model_dir: Path = BACKEND_DIR / "artifacts" / "v1"
+    model_dir: Path = BACKEND_DIR / "artifacts" / "v2"
     max_analysis_attempts: int = 3  # NFR-R2
 
     # --- AI Coach / LLM (SI-3, BR-12) ---

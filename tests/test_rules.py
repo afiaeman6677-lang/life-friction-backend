@@ -200,5 +200,50 @@ def test_discretizer_and_encoding_are_consistent() -> None:
     assert d.sleep(3.0) == 4.0 and d.sleep(11) == 10.0
     base = encode_base(7, Stress.HIGH, Workload.LIGHT, Progress.MOST)
     assert base == [7.0, 2.0, 0.0, 2.0]
-    assert encode_rf(base, Friction.DISTRACTION) == [7.0, 2.0, 0.0, 2.0, 0.0, 1.0, 0.0, 0.0]
+    # [sleep, stress, workload, progress, mood, one-hot friction]
+    assert encode_rf(base, Mood.GOOD, Friction.DISTRACTION) == [7.0, 2.0, 0.0, 2.0, 2.0, 0.0, 1.0, 0.0, 0.0]
+    assert encode_rf(base, Mood.LOW, Friction.FATIGUE)[4:6] == [0.0, 1.0]
     assert Discretizer.from_dict(d.to_dict()) == d
+
+
+def test_survey_conversion_maps_answers_to_app_values() -> None:
+    """training/survey.py: Google Forms answers -> the exact check-in values; no free text, dedupe."""
+    import pandas as pd
+
+    from training.survey import COLUMNS, convert
+
+    def row(sleep: str, stress: str, first: str, prod: str | float) -> dict:
+        return {
+            "Timestamp": "1/1/2026",
+            "4. On a normal night, how many hours do you sleep?": sleep,
+            "6. How stressed do you usually feel on study days?": stress,
+            "7. How is your mood usually on study days?": "Not so good",
+            "8. How heavy is your study workload usually?": "Heavy",
+            "9. When you plan to study, how much of it do you usually get done?": "None of it",
+            "15. When your studying starts going badly, what usually happens FIRST?": first,
+            "16.Overall, how productive are your study days?": prod,
+            "17. How well can you usually focus when you study?": "High",
+            "31. What is the biggest thing that makes it hard for you to be productive?": "free text",
+        }
+
+    four_five = "4" + chr(0x2013) + "5 hours"  # Google Forms writes an en dash
+    raw = pd.DataFrame(
+        [
+            row(four_five, "A lot of stress", "I keep putting it off", "Low"),
+            row(four_five, "A lot of stress", "I keep putting it off", "Low"),  # double submit
+            row("Less than 4 hours", "Some stress", "nothing", float("nan")),
+            row("More than 9 hours", "Not much stress", "I get tired or mentally drained", "High"),
+        ]
+    )
+    out, stats = convert(raw)
+    assert list(out.columns) == COLUMNS  # timestamp and free text never leave the converter
+    assert stats["duplicates_dropped"] == 1 and stats["rows"] == 3
+    assert out.sleep_hours.tolist() == [4.5, 4.0, 9.5]  # values the 4-10 h slider can produce
+    assert out.iloc[0][["stress", "workload", "progress", "mood"]].tolist() == [
+        "High",
+        "Heavy",
+        "Nothing started",
+        "Low",
+    ]
+    assert out.friction_self.tolist()[0] == "Low Motivation" and pd.isna(out.friction_self.tolist()[1])
+    assert pd.isna(out.productivity.tolist()[1]) and out.focus.tolist() == ["High"] * 3

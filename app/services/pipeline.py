@@ -148,7 +148,7 @@ def _analyse(user: User, log_date: date, registry: ModelRegistry) -> AnalysisSta
     analysis: dict[str, Any] = {"attempts": int(lg.analysis.get("attempts", 0)) + 1, "updated_at": utcnow()}
     if registry.available:
         try:
-            out = registry.predict(d["sleep_hours"], d["stress"], d["workload"], d["progress"])
+            out = registry.predict(d["sleep_hours"], d["stress"], d["workload"], d["progress"], d["mood"])
             analysis.update(
                 {
                     "status": (

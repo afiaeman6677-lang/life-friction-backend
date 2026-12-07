@@ -1,0 +1,201 @@
+sleep_hours,stress,workload,progress,mood,productivity,focus,friction_self
+4.5,Medium,Heavy,Partially done,Low,,,Fatigue
+4.0,High,Moderate,Most tasks done,Neutral,,,
+7.5,High,Heavy,Partially done,Low,,,Distraction
+7.5,High,Heavy,Partially done,Low,,,Distraction
+4.0,Medium,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+4.0,High,Heavy,Partially done,Low,Low,Low,Fatigue
+7.5,High,Moderate,Most tasks done,Neutral,Medium,Medium,Cognitive Overload
+5.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+4.5,High,Moderate,Partially done,Neutral,Medium,Medium,Cognitive Overload
+7.5,Low,Moderate,Most tasks done,Good,High,Medium,Low Motivation
+5.5,High,Moderate,Most tasks done,Neutral,Medium,Medium,Cognitive Overload
+5.5,Medium,Moderate,Partially done,Neutral,Low,Medium,Distraction
+4.5,High,Heavy,Most tasks done,Neutral,Medium,High,Cognitive Overload
+6.5,Medium,Moderate,Partially done,Neutral,Low,Low,Fatigue
+4.5,Medium,Moderate,Partially done,Low,Medium,Medium,Cognitive Overload
+8.5,Medium,Heavy,Partially done,Low,Medium,Medium,Low Motivation
+4.5,Low,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+7.5,High,Moderate,Most tasks done,Good,High,Medium,Low Motivation
+5.5,Low,Moderate,Partially done,Neutral,Low,Medium,Low Motivation
+5.5,Medium,Moderate,Most tasks done,Good,Medium,Medium,Distraction
+7.5,High,Moderate,Partially done,Low,Medium,Medium,Distraction
+5.5,Medium,Heavy,Partially done,Neutral,Medium,Low,
+7.5,High,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+7.5,Medium,Moderate,Most tasks done,Neutral,Medium,Medium,Fatigue
+4.5,Medium,Light,Most tasks done,Good,Low,Low,Distraction
+9.5,High,Light,Nothing started,Low,Low,Low,Fatigue
+6.5,Low,Moderate,Most tasks done,Neutral,Medium,Medium,Distraction
+7.5,Low,Light,Partially done,Neutral,Low,Low,
+8.5,Medium,Light,Most tasks done,Neutral,Medium,Medium,Cognitive Overload
+5.5,Low,Heavy,Nothing started,Neutral,Low,Low,Distraction
+4.5,High,Heavy,Partially done,Low,Medium,Medium,Fatigue
+4.0,Low,Light,Partially done,Low,Medium,Medium,Distraction
+4.5,High,Heavy,Partially done,Low,Medium,Medium,Distraction
+7.5,Medium,Moderate,Partially done,Neutral,Low,Medium,Low Motivation
+5.5,High,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+5.5,Medium,Moderate,Most tasks done,Neutral,Medium,Medium,Low Motivation
+5.5,Low,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+9.5,Medium,Moderate,Partially done,Low,Low,Medium,Cognitive Overload
+5.5,High,Heavy,Nothing started,Low,Low,Low,Cognitive Overload
+4.0,Low,Moderate,Nothing started,Neutral,Medium,Low,Fatigue
+6.5,Medium,Moderate,Most tasks done,Low,High,Medium,Cognitive Overload
+6.5,High,Heavy,Partially done,Neutral,Medium,Medium,Cognitive Overload
+5.5,Medium,Light,Most tasks done,Neutral,Medium,Medium,Low Motivation
+6.5,Medium,Moderate,Most tasks done,Neutral,High,High,Fatigue
+8.5,Low,Light,Partially done,Good,Medium,Low,Low Motivation
+6.5,High,Moderate,Partially done,Low,Medium,Medium,Low Motivation
+4.0,High,Heavy,Most tasks done,Low,Medium,High,Distraction
+4.5,High,Light,Partially done,Low,Low,Medium,Cognitive Overload
+7.5,High,Heavy,Most tasks done,Neutral,Low,Medium,Low Motivation
+6.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+7.5,Medium,Heavy,Partially done,Neutral,Medium,Medium,Cognitive Overload
+6.5,Medium,Heavy,Most tasks done,Neutral,Medium,Medium,Low Motivation
+4.5,Medium,Moderate,Most tasks done,Neutral,Medium,Medium,Distraction
+6.5,High,Heavy,Partially done,Neutral,Medium,Medium,Low Motivation
+7.5,Low,Heavy,Most tasks done,Neutral,Medium,Medium,Distraction
+4.5,High,Heavy,Partially done,Neutral,Medium,Medium,Low Motivation
+6.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+4.0,Medium,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+8.5,High,Light,Partially done,Neutral,Low,Medium,Distraction
+4.0,Low,Heavy,Partially done,Neutral,Low,Medium,Distraction
+9.5,Medium,Moderate,Partially done,Good,Medium,Medium,Fatigue
+4.5,Medium,Moderate,Partially done,Low,Medium,Medium,Fatigue
+5.5,Medium,Moderate,Most tasks done,Neutral,Medium,Medium,Low Motivation
+5.5,High,Heavy,Most tasks done,Low,Medium,Medium,Cognitive Overload
+7.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+6.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+5.5,High,Heavy,Partially done,Low,Low,Low,Cognitive Overload
+5.5,Medium,Heavy,Partially done,Neutral,Medium,Medium,Fatigue
+5.5,High,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+5.5,High,Moderate,Partially done,Low,Low,Low,Low Motivation
+8.5,Medium,Moderate,Partially done,Good,Low,Medium,Distraction
+6.5,Medium,Moderate,Most tasks done,Neutral,Medium,Low,Distraction
+9.5,Low,Light,Nothing started,Good,High,High,Low Motivation
+5.5,High,Light,Most tasks done,Good,Low,Medium,Low Motivation
+4.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+6.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+6.5,High,Moderate,Partially done,Neutral,Medium,High,Low Motivation
+6.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+6.5,High,Heavy,Partially done,Low,Medium,Low,Low Motivation
+7.5,High,Moderate,Partially done,Good,Medium,Medium,Cognitive Overload
+7.5,Medium,Heavy,Partially done,Neutral,Medium,Medium,Low Motivation
+6.5,Medium,Light,Partially done,Low,Low,Low,Fatigue
+7.5,High,Moderate,Most tasks done,Neutral,Medium,High,Fatigue
+7.5,High,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+4.5,Medium,Moderate,Nothing started,Neutral,Low,Medium,Fatigue
+5.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+5.5,High,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+6.5,High,Moderate,Partially done,Low,Medium,Medium,Fatigue
+7.5,High,Moderate,Nothing started,Low,Medium,Medium,Distraction
+9.5,Medium,Moderate,Partially done,Low,Low,Medium,Distraction
+5.5,Low,Moderate,Partially done,Good,Medium,High,Low Motivation
+6.5,Medium,Heavy,Partially done,Low,Medium,High,Fatigue
+4.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+8.5,Medium,Moderate,Partially done,Neutral,Low,Low,Distraction
+5.5,Medium,Moderate,Nothing started,Neutral,Low,Low,Fatigue
+4.0,High,Moderate,Most tasks done,Neutral,High,Medium,Cognitive Overload
+6.5,Low,Moderate,Most tasks done,Neutral,Medium,Medium,Low Motivation
+7.5,High,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+5.5,High,Heavy,Partially done,Good,Medium,Medium,Fatigue
+7.5,Medium,Heavy,Partially done,Neutral,Medium,Medium,Distraction
+5.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Cognitive Overload
+6.5,Medium,Heavy,Most tasks done,Good,Medium,Medium,Fatigue
+4.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+5.5,High,Heavy,Partially done,Low,Low,Medium,Cognitive Overload
+5.5,Medium,Moderate,Partially done,Low,Medium,Medium,Fatigue
+6.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+4.5,Low,Light,Partially done,Good,High,Medium,Distraction
+9.5,High,Moderate,Partially done,Low,Medium,Medium,Fatigue
+6.5,Medium,Heavy,Partially done,Good,Medium,High,Fatigue
+7.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+6.5,Medium,Heavy,Partially done,Neutral,Medium,High,Fatigue
+4.0,Low,Heavy,Most tasks done,Neutral,High,High,Low Motivation
+9.5,Low,Heavy,Nothing started,Good,Low,Low,Distraction
+5.5,Medium,Heavy,Partially done,Neutral,Medium,Medium,Low Motivation
+5.5,High,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+6.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+5.5,High,Heavy,Most tasks done,Neutral,Medium,Medium,Distraction
+4.5,High,Heavy,Partially done,Neutral,Low,Medium,Low Motivation
+4.0,Medium,Moderate,Partially done,Good,Medium,Medium,Fatigue
+6.5,Low,Moderate,Partially done,Good,Low,High,
+6.5,Medium,Heavy,Nothing started,Neutral,Low,Medium,Low Motivation
+4.5,High,Heavy,Nothing started,Low,Medium,Low,Fatigue
+6.5,Medium,Moderate,Most tasks done,Low,Medium,Medium,Distraction
+6.5,Medium,Moderate,Partially done,Neutral,Low,Medium,Cognitive Overload
+6.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+6.5,Medium,Heavy,Partially done,Low,Medium,Medium,Distraction
+5.5,Medium,Light,Partially done,Good,Medium,Medium,Low Motivation
+7.5,High,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+4.0,High,Heavy,Nothing started,Low,Low,Low,
+7.5,High,Heavy,Most tasks done,Neutral,Medium,Medium,Cognitive Overload
+4.5,Medium,Moderate,Most tasks done,Neutral,Medium,Medium,Fatigue
+6.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+5.5,High,Moderate,Partially done,Low,Medium,Medium,Fatigue
+7.5,High,Heavy,Partially done,Neutral,Low,Medium,Fatigue
+6.5,Medium,Heavy,Most tasks done,Neutral,Medium,High,Cognitive Overload
+7.5,Medium,Moderate,Partially done,Low,Low,Low,Fatigue
+7.5,Medium,Moderate,Nothing started,Neutral,Medium,Medium,Distraction
+4.0,Medium,Moderate,Partially done,Neutral,High,High,Cognitive Overload
+8.5,Low,Moderate,Partially done,Neutral,Low,Medium,Low Motivation
+5.5,Medium,Heavy,Nothing started,Low,Low,Medium,Low Motivation
+6.5,High,Heavy,Most tasks done,Low,Medium,Medium,Fatigue
+4.0,High,Moderate,Most tasks done,Neutral,Medium,Medium,Low Motivation
+5.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+8.5,High,Heavy,Nothing started,Good,Medium,Medium,Low Motivation
+6.5,Medium,Moderate,Most tasks done,Neutral,Medium,Medium,Distraction
+6.5,Medium,Moderate,Most tasks done,Neutral,Low,High,Cognitive Overload
+4.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Cognitive Overload
+7.5,Medium,Moderate,Partially done,Low,Medium,Medium,Fatigue
+5.5,Low,Moderate,Most tasks done,Good,Medium,Medium,Low Motivation
+6.5,Medium,Moderate,Partially done,Good,High,Medium,Distraction
+5.5,High,Heavy,Most tasks done,Low,Medium,Low,Low Motivation
+5.5,Low,Moderate,Most tasks done,Neutral,Medium,Medium,Distraction
+4.5,Medium,Moderate,Most tasks done,Neutral,Medium,High,Low Motivation
+8.5,Low,Light,Most tasks done,Good,High,High,Fatigue
+6.5,High,Heavy,Partially done,Low,Medium,Medium,Fatigue
+7.5,Low,Moderate,Most tasks done,Good,High,High,Cognitive Overload
+7.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+9.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+5.5,Medium,Moderate,Partially done,Neutral,Low,Medium,Distraction
+5.5,High,Heavy,Partially done,Neutral,Medium,Medium,Low Motivation
+7.5,Medium,Moderate,Most tasks done,Neutral,Medium,Medium,Fatigue
+5.5,Medium,Moderate,Most tasks done,Neutral,Low,Medium,Low Motivation
+6.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+5.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+7.5,Medium,Heavy,Most tasks done,Neutral,Medium,Medium,Cognitive Overload
+6.5,Medium,Light,Most tasks done,Neutral,Medium,Medium,Low Motivation
+8.5,Medium,Moderate,Most tasks done,Neutral,Medium,Medium,Low Motivation
+5.5,Medium,Moderate,Partially done,Neutral,Low,Medium,Fatigue
+5.5,High,Heavy,Nothing started,Low,Low,Low,Fatigue
+4.5,Low,Heavy,Partially done,Good,High,High,Distraction
+5.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+8.5,High,Moderate,Nothing started,Low,Medium,Medium,Distraction
+7.5,High,Heavy,Most tasks done,Neutral,Medium,Medium,Fatigue
+5.5,High,Heavy,Partially done,Neutral,Medium,Medium,Low Motivation
+5.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Cognitive Overload
+5.5,High,Heavy,Most tasks done,Low,Low,Medium,Cognitive Overload
+4.5,Medium,Heavy,Most tasks done,Neutral,Medium,Medium,
+6.5,High,Heavy,Partially done,Neutral,Medium,Low,Fatigue
+6.5,Medium,Heavy,Partially done,Neutral,High,Medium,Cognitive Overload
+5.5,High,Heavy,Partially done,Neutral,Medium,High,Cognitive Overload
+8.5,High,Moderate,Partially done,Neutral,Medium,Low,Fatigue
+6.5,High,Moderate,Partially done,Neutral,Medium,Medium,Low Motivation
+6.5,Medium,Moderate,Most tasks done,Neutral,Low,Low,Low Motivation
+4.5,Medium,Heavy,Most tasks done,Neutral,Medium,Medium,Fatigue
+4.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Distraction
+6.5,High,Heavy,Nothing started,Low,Low,Medium,Low Motivation
+7.5,Medium,Heavy,Nothing started,Neutral,Low,Medium,Fatigue
+5.5,High,Moderate,Most tasks done,Neutral,Low,Medium,Cognitive Overload
+6.5,Medium,Heavy,Partially done,Low,Medium,Medium,Fatigue
+5.5,Medium,Moderate,Partially done,Neutral,Medium,Medium,Fatigue
+4.5,High,Heavy,Nothing started,Low,Low,Low,Distraction
+7.5,High,Heavy,Partially done,Low,Medium,Medium,Low Motivation
+5.5,High,Heavy,Nothing started,Low,Low,Medium,Cognitive Overload
+5.5,High,Heavy,Partially done,Neutral,Medium,Low,Fatigue
+8.5,High,Heavy,Most tasks done,Low,Medium,Low,Low Motivation
+5.5,High,Moderate,Partially done,Low,High,Medium,Fatigue
+5.5,Low,Moderate,Partially done,Low,Low,Low,Distraction
+4.0,High,Heavy,Partially done,Low,Low,Low,Distraction
+4.5,Medium,Moderate,Partially done,Low,Low,Low,Distraction
+7.5,Low,Moderate,Most tasks done,Neutral,Medium,High,Cognitive Overload

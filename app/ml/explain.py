@@ -5,7 +5,7 @@ Wording describes association, never causation, and never exposes internal featu
 
 from dataclasses import dataclass
 
-from app.domain.enums import Friction, Progress, Stress, Workload
+from app.domain.enums import Friction, Mood, Progress, Stress, Workload
 
 # Contributions smaller than this (in "expected level" units, range ~ -2..2) are treated as noise.
 SIGNIFICANCE = 0.02
@@ -19,6 +19,7 @@ class LogContext:
     progress: Progress
     friction: Friction | None
     sleep_avg_7day: float | None = None
+    mood: Mood | None = None
 
 
 # Each phrase must stay true to the student's actual value. When the SHAP direction and the value
@@ -75,7 +76,24 @@ def _friction(ctx: LogContext, positive: bool) -> str:
     return f"Today's friction pattern ({name})" if positive else f"Signs of {name}"
 
 
-_TEXT = {"sleep_hours": _sleep, "stress": _stress, "workload": _workload, "progress": _progress, "friction": _friction}
+def _mood(ctx: LogContext, positive: bool) -> str:
+    if ctx.mood is None:
+        return "Your mood today"
+    if positive and ctx.mood == Mood.GOOD:
+        return "A good mood today"
+    if not positive and ctx.mood == Mood.LOW:
+        return "A low mood today"
+    return f"Your mood ({ctx.mood.value.lower()})"
+
+
+_TEXT = {
+    "sleep_hours": _sleep,
+    "stress": _stress,
+    "workload": _workload,
+    "progress": _progress,
+    "mood": _mood,
+    "friction": _friction,
+}
 
 
 def top_factors(contributions: dict[str, float], ctx: LogContext) -> dict:

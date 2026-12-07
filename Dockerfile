@@ -20,11 +20,12 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 COPY app ./app
 COPY training ./training
-COPY data/Student-Productivity-data.csv /data/Student-Productivity-data.csv
+COPY data/Student-Productivity-data.csv data/survey_responses.csv /data/
 
-# Train the v1 models inside the image (deterministic: fixed seed). Fails the build if training fails.
-RUN uv run --no-sync python -m training.train --data /data/Student-Productivity-data.csv --out /app/artifacts/v1 \
-    && test -f /app/artifacts/v1/feature_schema.json
+# Train the v2 models inside the image (deterministic: fixed seed). Fails the build if training fails.
+RUN uv run --no-sync python -m training.train --data /data/Student-Productivity-data.csv \
+        --survey /data/survey_responses.csv --out /app/artifacts/v2 \
+    && test -f /app/artifacts/v2/feature_schema.json
 
 # ---------- stage 2: runtime ----------
 FROM python:3.11-slim
@@ -41,7 +42,7 @@ COPY --from=build --chown=app:app /app/artifacts /app/artifacts
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    MODEL_DIR=/app/artifacts/v1 \
+    MODEL_DIR=/app/artifacts/v2 \
     PORT=8000
 
 USER app

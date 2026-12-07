@@ -1,7 +1,7 @@
 """Model registry: loads the versioned artifacts once and serves predictions + SHAP (SI-2, ADR-04).
 
 Stacked inference (Fig. 4.15):
-  base x (1x4) -> XGBoost -> friction probs -> one-hot f -> [x, f] (1x8) -> RF1 / RF2 -> SHAP.
+  base x (1x4) -> XGBoost -> friction probs -> one-hot f -> [x, mood, f] (1x9) -> RF1 / RF2 -> SHAP.
 
 If artifacts are missing or incompatible the registry reports `available = False` with a reason;
 the pipeline then saves the log anyway and retries later (FR-12, NFR-R1). Retraining = drop new
@@ -21,12 +21,13 @@ import shap
 from xgboost import XGBClassifier
 
 from app.core.config import settings
-from app.domain.enums import Friction, Level, Progress, Stress, Workload
+from app.domain.enums import Friction, Level, Mood, Progress, Stress, Workload
 from app.ml.schema import (
     BASE_FEATURES,
     FRICTION_CLASSES,
     FRICTION_FEATURES,
     LEVEL_CLASSES,
+    MOOD_FEATURE,
     RF_FEATURES,
     SCHEMA_VERSION,
     encode_base,
@@ -122,7 +123,14 @@ class ModelRegistry:
 
     # ---------- inference ----------
     def predict(
-        self, sleep_hours: float, stress: Stress, workload: Workload, progress: Progress, *, explain: bool = True
+        self,
+        sleep_hours: float,
+        stress: Stress,
+        workload: Workload,
+        progress: Progress,
+        mood: Mood,
+        *,
+        explain: bool = True,
     ) -> ModelOutput:
         if not self.available:
             raise RuntimeError(f"models unavailable: {self.reason}")
@@ -132,7 +140,7 @@ class ModelRegistry:
         friction = FRICTION_CLASSES[int(np.argmax(fp))]
         friction_probs = {f.value: round(float(p), 4) for f, p in zip(FRICTION_CLASSES, fp, strict=True)}
 
-        x = np.asarray([encode_rf(base, friction)])
+        x = np.asarray([encode_rf(base, mood, friction)])
         results = {}
         for target, rf in self._rf.items():
             probs = rf.predict_proba(x)[0]
@@ -169,7 +177,7 @@ class ModelRegistry:
         signed = per_class @ weights  # contribution to the expected level
         contrib = dict(zip(RF_FEATURES, signed.tolist(), strict=True))
         # One-hot friction columns are reported as one "friction" feature.
-        out = {f: contrib[f] for f in BASE_FEATURES}
+        out = {f: contrib[f] for f in [*BASE_FEATURES, MOOD_FEATURE]}
         out["friction"] = sum(contrib[f] for f in FRICTION_FEATURES)
         return {k: round(v, 5) for k, v in out.items()}
 

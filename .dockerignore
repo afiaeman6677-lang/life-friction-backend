@@ -6,5 +6,6 @@
 !app/
 !training/
 !data/Student-Productivity-data.csv
+!data/survey_responses.csv
 **/__pycache__
 **/*.pyc

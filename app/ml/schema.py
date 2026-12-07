@@ -3,17 +3,21 @@
 SRS risk R-02 / Section 5.1.13: training and inference must use the same feature
 names, encodings and order. Never encode features anywhere else.
 
-v1 base vector (Table 4.10): sleep_hours (numeric), stress, workload, progress (ordinal 0/1/2).
-RF input: base vector + one-hot friction (4) = 8 features.
+v2 (survey-trained Random Forests):
+  base vector (XGBoost friction input, Table 4.10): sleep_hours (numeric), stress, workload, progress (ordinal 0/1/2)
+  RF input: base vector + mood (ordinal 0/1/2) + one-hot friction (4) = 9 features.
+Mood is an RF input since v2 because the student survey has it for every row (CON-8: it only became
+an input once a dataset with mood existed). The friction model keeps the 4 base inputs.
 """
 
 from dataclasses import dataclass
 
-from app.domain.enums import Friction, Level, Progress, Stress, Workload
+from app.domain.enums import Friction, Level, Mood, Progress, Stress, Workload
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "2.0"
 
 BASE_FEATURES: list[str] = ["sleep_hours", "stress", "workload", "progress"]
+MOOD_FEATURE = "mood"
 FRICTION_CLASSES: list[Friction] = [
     Friction.FATIGUE,
     Friction.DISTRACTION,
@@ -21,12 +25,13 @@ FRICTION_CLASSES: list[Friction] = [
     Friction.COGNITIVE_OVERLOAD,
 ]
 FRICTION_FEATURES: list[str] = [f"friction_{f.name.lower()}" for f in FRICTION_CLASSES]
-RF_FEATURES: list[str] = BASE_FEATURES + FRICTION_FEATURES
+RF_FEATURES: list[str] = [*BASE_FEATURES, MOOD_FEATURE, *FRICTION_FEATURES]
 LEVEL_CLASSES: list[Level] = [Level.LOW, Level.MEDIUM, Level.HIGH]  # label index 0, 1, 2
 
 STRESS_CODE = {Stress.LOW: 0, Stress.MEDIUM: 1, Stress.HIGH: 2}
 WORKLOAD_CODE = {Workload.LIGHT: 0, Workload.MODERATE: 1, Workload.HEAVY: 2}
 PROGRESS_CODE = {Progress.NOTHING: 0, Progress.PARTIAL: 1, Progress.MOST: 2}
+MOOD_CODE = {Mood.LOW: 0, Mood.NEUTRAL: 1, Mood.GOOD: 2}
 
 
 @dataclass(frozen=True)
@@ -90,6 +95,10 @@ def one_hot_friction(friction: Friction) -> list[float]:
     return [1.0 if f == Friction(friction) else 0.0 for f in FRICTION_CLASSES]
 
 
-def encode_rf(base: list[float], friction: Friction) -> list[float]:
-    """RF input in RF_FEATURES order: [x, f] (Table 4.10 stage 3)."""
-    return [*base, *one_hot_friction(friction)]
+def encode_mood(mood: Mood) -> float:
+    return float(MOOD_CODE[Mood(mood)])
+
+
+def encode_rf(base: list[float], mood: Mood, friction: Friction) -> list[float]:
+    """RF input in RF_FEATURES order: [x, mood, f] (Table 4.10 stage 3, + mood since v2)."""
+    return [*base, encode_mood(mood), *one_hot_friction(friction)]

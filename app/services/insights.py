@@ -113,6 +113,7 @@ def _ctx(lg: LogDoc) -> LogContext:
         Progress(d["progress"]),
         Friction(friction) if friction else None,
         (d.get("features") or {}).get("sleep_avg_7day"),
+        Mood(d["mood"]) if d.get("mood") else None,
     )
 
 
@@ -261,6 +262,7 @@ def forecast(user: User) -> dict[str, Any]:
         "stress": Stress(_mode_recent([lg.data["stress"] for lg in recent])),
         "workload": Workload(_mode_recent([lg.data["workload"] for lg in recent])),
         "progress": Progress(_mode_recent([lg.data["progress"] for lg in recent])),
+        "mood": Mood(_mode_recent([lg.data["mood"] for lg in recent])),
     }
     hs, _ = current_consistency(all_log_dates(user), eligible_from(user), today)
     feats = compute_features([to_point(lg) for lg in logs], logs[-1].log_date, eligible_from(user))
@@ -283,6 +285,7 @@ def forecast(user: User) -> dict[str, Any]:
         projected["progress"],
         out.friction,
         feats.sleep_avg_7day,
+        projected["mood"],
     )
     return {
         "available": True,
