@@ -42,6 +42,16 @@ class Friction(StrEnum):
     COGNITIVE_OVERLOAD = "Cognitive Overload"
 
 
+class FrictionOutcome(StrEnum):
+    """The student's own answer to "What got in your way yesterday?" (a retraining label)."""
+
+    FATIGUE = "Fatigue"
+    DISTRACTION = "Distraction"
+    LOW_MOTIVATION = "Low Motivation"
+    COGNITIVE_OVERLOAD = "Cognitive Overload"
+    NONE = "None"  # "Nothing really"
+
+
 class TimeBucket(StrEnum):
     MORNING = "Morning"
     AFTERNOON = "Afternoon"

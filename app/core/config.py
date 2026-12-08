@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     # Production: FIREBASE_CREDENTIALS = path to the service-account JSON (never commit it).
     firebase_project_id: str = "demo-lifefriction"
     firebase_credentials: Path | None = None
+    firestore_emulator_host: str | None = None
+    firebase_auth_emulator_host: str | None = None
     require_email_verification: bool = True  # FR-01: unverified accounts can't use the app
     recent_login_seconds: int = 300  # account deletion requires a fresh sign-in (replaces password re-entry)
 
@@ -104,12 +106,25 @@ class Settings(BaseSettings):
 
     @property
     def using_emulators(self) -> bool:
-        return bool(os.environ.get("FIRESTORE_EMULATOR_HOST") or os.environ.get("FIREBASE_AUTH_EMULATOR_HOST"))
+        return bool(self.firestore_emulator_host or self.firebase_auth_emulator_host)
+
+
+def export_emulator_hosts(s: Settings) -> None:
+    """The Google/Firebase clients read the emulator hosts from the process environment only, so
+    values that came from `.env` must be exported, or local dev would talk to real Google servers."""
+    for name, value in (
+        ("FIRESTORE_EMULATOR_HOST", s.firestore_emulator_host),
+        ("FIREBASE_AUTH_EMULATOR_HOST", s.firebase_auth_emulator_host),
+    ):
+        if value:
+            os.environ.setdefault(name, value)
 
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    s = Settings()
+    export_emulator_hosts(s)
+    return s
 
 
 settings: Settings = get_settings()

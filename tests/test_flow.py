@@ -261,6 +261,67 @@ def test_notifications_mark_read(client: TestClient, no_models: None) -> None:
     assert next(n for n in client.get("/api/notifications", headers=h).json() if n["id"] == "k1")["read"] is True
 
 
+# ---------------- retraining labels (next-day self-report) ----------------
+def test_yesterday_rating_is_stored_on_yesterdays_log(client: TestClient, no_models: None) -> None:
+    h = make_user(client)
+    # no log yesterday -> no question, and a rating sent anyway is dropped (nothing to pair it with)
+    assert client.get("/api/logs/outcome-prompt", headers=h).json() == {"log_date": None, "outcome": None}
+    r = client.post("/api/logs/daily", headers=h, json={**CHECKIN, "yesterday": {"productivity": "High"}})
+    assert r.status_code == 201
+    assert len(client.get("/api/logs", headers=h).json()) == 1
+
+    h = make_user(client, "second@example.com")
+    add_past_logs(client, h, 1)
+    yesterday = day_id(local_today("Asia/Karachi") - timedelta(days=1))
+    assert client.get("/api/logs/outcome-prompt", headers=h).json() == {"log_date": yesterday, "outcome": None}
+
+    rating = {"productivity": "Low", "focus": "Medium", "friction": "Fatigue"}
+    assert client.post("/api/logs/daily", headers=h, json={**CHECKIN, "yesterday": rating}).status_code == 201
+    stored = client.get("/api/logs/outcome-prompt", headers=h).json()["outcome"]
+    assert {k: stored[k] for k in rating} == rating and stored["recorded_at"]
+    logs = {lg["log_date"]: lg for lg in client.get("/api/logs", headers=h).json()}
+    assert logs[yesterday]["outcome"]["friction"] == "Fatigue"
+    assert logs[day_id(local_today("Asia/Karachi"))]["outcome"] is None  # today isn't rated until tomorrow
+
+    # editing today's check-in: without `yesterday` the rating is kept; a partial answer updates only that field
+    client.post("/api/logs/daily", headers=h, json=CHECKIN)
+    client.post("/api/logs/daily", headers=h, json={**CHECKIN, "yesterday": {"friction": "None"}})
+    stored = client.get("/api/logs/outcome-prompt", headers=h).json()["outcome"]
+    assert stored["productivity"] == "Low" and stored["friction"] == "None"
+
+
+def test_yesterday_rating_validation(client: TestClient) -> None:
+    h = make_user(client)
+    r = client.post("/api/logs/daily", headers=h, json={**CHECKIN, "yesterday": {}})
+    assert r.status_code == 400 and r.json()["message"] == MSG["OUTCOME_EMPTY"]
+    r = client.post("/api/logs/daily", headers=h, json={**CHECKIN, "yesterday": {"focus": "Great"}})
+    assert r.status_code == 400
+
+
+@needs_models
+def test_export_outcomes_only_consenting_students(client: TestClient) -> None:
+    from app.services.users import uid_hash
+    from training.export_outcomes import collect_rows
+
+    h = make_user(client)
+    add_past_logs(client, h, 2)
+    client.post("/api/logs/daily", headers=h, json={**CHECKIN, "yesterday": {"productivity": "High"}})
+    no_consent = make_user(client, "second@example.com")
+    add_past_logs(client, no_consent, 1)
+    assert list(collect_rows()) == []  # nobody has consented yet
+
+    assert client.patch("/api/auth/me", headers=h, json={"retraining_consent": True}).status_code == 200
+    rows = list(collect_rows())
+    uid = client.get("/api/auth/me", headers=h).json()["id"]
+    assert len(rows) == 3 and {r["participant"] for r in rows} == {uid_hash(uid)}
+    assert [r["day_index"] for r in rows] == [0, 1, 2]
+    assert all(r["predicted_friction"] and r["model_version"] for r in rows)
+    (rated,) = list(collect_rows(labelled_only=True))
+    assert rated["label_productivity"] == "High" and rated["label_focus"] is None
+    assert rated["predicted_productivity"] in {"Low", "Medium", "High"}
+    assert "student@example.com" not in str(rows) and uid not in str(rows)
+
+
 @needs_models
 def test_health(client: TestClient) -> None:
     r = client.get("/api/health")

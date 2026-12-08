@@ -115,6 +115,13 @@ training/          offline training (train.py), demo/manual prediction (predict.
   Friction is deliberately NOT trained on the survey: its self-reported friction isn't learnable from
   check-in inputs (team decision 2026-12-07, evidence in `metrics.json` → `friction.survey_check`).
   Never commit raw survey exports (timestamps, free text); only the converter's output.
+- **Retraining labels (closed test → next phase):** today's check-in may carry `yesterday`
+  `{productivity, focus, friction}`, the student's own rating of yesterday. `record_outcome` stores it as
+  `outcome` on **yesterday's** log, next to that day's inputs and `analysis` (prediction + `model_version`),
+  so each rated log is one ground-truth training row. It is best-effort and never fails the check-in.
+  `training/export_outcomes.py` exports only users with `retraining_consent`, keyed by `uid_hash`;
+  its output (`data/app_outcomes*.csv`) is real student data and is git-ignored. Don't rename these
+  fields or the export columns during the test period.
 - Training writes `artifacts/<version>/`: `xgb_friction.json`, `rf_productivity.joblib`,
   `rf_focus.joblib`, `feature_schema.json`, `metrics.json` and `model_card.md`. `MODEL_DIR` selects
   the version. Artifacts are git-ignored, so regenerate them rather than committing them.

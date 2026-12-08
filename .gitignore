@@ -17,5 +17,8 @@ secrets/
 *service-account*.json
 *firebase-adminsdk*.json
 
+# Real student data exported from the app (training/export_outcomes.py). Never commit.
+data/app_outcomes*.csv
+
 # Trained models: regenerate with `uv run python -m training.train` (~5 s)
 artifacts/

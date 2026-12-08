@@ -27,6 +27,7 @@ uv run uvicorn app.main:app --reload     # http://localhost:8000/api/docs
 | `uv run python -m training.predict --sleep 5 --stress High --workload Heavy --progress "Nothing started" --mood Low` | predict any check-in |
 | `uv run --with openpyxl python -m training.survey "Responses.xlsx"` | rebuild `data/survey_responses.csv` from a new survey export |
 | `uv run python -m training.train --tune` | retrain with 5-fold CV grid search |
+| `uv run python -m training.export_outcomes --labelled-only` | export in-app check-ins + students' own ratings for retraining (consenting students only) |
 | `uv run ruff check . && uv run ruff format --check .` | lint + format |
 
 > On Windows, if the emulator was closed uncleanly and port 8085 stays busy, end the leftover `java.exe`.
@@ -67,7 +68,7 @@ check passes** (`autoDeployTrigger: checksPass`), and only switches traffic once
 | Pipeline step | Where | Fails when |
 |---|---|---|
 | Lint + format | CI `test` job | ruff finds issues |
-| Train + 79 tests on Firebase emulators | CI `test` job | any test fails |
+| Train + 90 tests on Firebase emulators | CI `test` job | any test fails |
 | Build image + health check | CI `docker` job | image doesn't build or models don't load |
 | Deploy | Render | any CI check failed, or `/api/health` is not 200 |
 | Startup guard | app | production without `FIREBASE_CREDENTIALS`, `CHAT_ENCRYPTION_KEY`, or with emulator vars |
@@ -115,7 +116,7 @@ values, dashboard response). Live interactive docs: https://lifefriction-api.onr
 |---|---|
 | Account | `GET/PATCH auth/me`, `POST auth/delete-account` (after re-entering the password) |
 | Onboarding | `GET/PUT profile` |
-| Check-in | `POST logs/daily` (returns the dashboard), `GET logs/today`, `GET logs` |
+| Check-in | `POST logs/daily` (returns the dashboard; optional `yesterday` self-rating), `GET logs/today`, `GET logs/outcome-prompt`, `GET logs` |
 | Dashboard | `GET dashboard/current`, `GET dashboard/forecast`, `GET reports/weekly`, `GET scores/consistency`, `GET scores/resistency` |
 | Habits | `GET habits`, `GET habits/catalogue`, `POST habits`, `DELETE habits/{code}`, `PUT habits/{code}/check` |
 | JITAI | `POST interventions/{date}/acted` |

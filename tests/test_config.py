@@ -72,6 +72,27 @@ def test_production_refuses_emulators(monkeypatch: pytest.MonkeyPatch, tmp_path:
         Settings(**PROD, firebase_credentials=_key(tmp_path), _env_file=None)
 
 
+def test_emulator_hosts_from_env_file_reach_the_firebase_clients(
+    no_emulators: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Bug: hosts set only in .env never reached os.environ, so local dev (and the export script)
+    talked to real Google servers. A .env emulator host must also trip the production guard."""
+    import os
+
+    from app.core.config import export_emulator_hosts
+
+    monkeypatch.setattr(os, "environ", {})  # sandboxed: restored after the test
+    env = tmp_path / ".env"
+    env.write_text("FIRESTORE_EMULATOR_HOST=127.0.0.1:8085\nFIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099\n")
+    s = Settings(_env_file=env)
+    assert s.using_emulators
+    export_emulator_hosts(s)
+    assert os.environ["FIRESTORE_EMULATOR_HOST"] == "127.0.0.1:8085"
+    assert os.environ["FIREBASE_AUTH_EMULATOR_HOST"] == "127.0.0.1:9099"
+    with pytest.raises(ValidationError, match="emulator"):
+        Settings(**PROD, firebase_credentials=_key(tmp_path), _env_file=env)
+
+
 def test_render_generated_key_is_a_valid_fernet_key() -> None:
     """render.yaml uses generateValue for CHAT_ENCRYPTION_KEY: Render produces STANDARD base64 of 256 bits
     (may contain '+' and '/'), while Fernet expects URL-safe base64. Both must work."""

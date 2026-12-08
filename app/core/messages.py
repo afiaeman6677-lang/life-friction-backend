@@ -35,6 +35,7 @@ MSG = {
     "NO_GOAL": "Please type your goal or pick one of the suggestions.",
     "SLEEP_RANGE": "Sleep hours must be between 4 and 10.",
     "PAST_LOG_READONLY": "Past check-ins can't be changed.",
+    "OUTCOME_EMPTY": "Answer at least one question about yesterday, or skip that section.",
     "KEEP_ONE_NEGATIVE": "Keep at least one negative habit so your Resistency Score can be calculated.",
     "HABIT_ALREADY_TRACKED": "You're already tracking this habit.",
     "MSG_TOO_LONG": "Please keep messages under 1,000 characters.",

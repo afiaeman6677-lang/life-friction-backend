@@ -15,13 +15,13 @@ from app.core.timeutil import local_today, utcnow
 from app.db.firestore import day_id, logs_col, user_ref
 from app.schemas.coach import ChatMessageOut, CoachMessageIn, CoachReplyOut
 from app.schemas.habit import AddHabitIn, CatalogueHabitOut, CheckIn, HabitsOut
-from app.schemas.log import DailyLogIn, DailyLogOut
+from app.schemas.log import DailyLogIn, DailyLogOut, OutcomePromptOut
 from app.schemas.notification import ActedIn, MarkReadIn, NotificationOut
 from app.schemas.profile import ProfileIn, ProfileOut
 from app.services import habits as habit_service
 from app.services import insights
 from app.services import notifications as notif
-from app.services.pipeline import mark_intervention, submit_log
+from app.services.pipeline import mark_intervention, outcome_prompt, submit_log
 
 router = APIRouter()
 
@@ -59,6 +59,13 @@ def today_log(user: CurrentUser) -> dict | None:
     """Prefill for editing today's check-in (UC-05 alt 1a)."""
     snap = logs_col(user.uid).document(day_id(local_today(user.timezone))).get()
     return snap.to_dict() if snap.exists else None
+
+
+@router.get("/logs/outcome-prompt", response_model=OutcomePromptOut, tags=["logs"])
+def get_outcome_prompt(user: CurrentUser) -> dict:
+    """Whether to ask "How did yesterday go?" in today's check-in (log_date is None if yesterday
+    wasn't logged), plus any rating already given, for prefill. Answers go in POST logs/daily `yesterday`."""
+    return outcome_prompt(user)
 
 
 @router.get("/logs", response_model=list[DailyLogOut], tags=["logs"])

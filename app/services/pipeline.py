@@ -1,6 +1,7 @@
 """Daily-log pipeline (UC-05, SD-2, Algorithm 1) on Firestore.
 
-  validate -> SAVE LOG (transaction, NFR-R1) -> features -> XGBoost -> RF x2 -> SHAP
+  validate -> SAVE LOG (transaction, NFR-R1) -> [yesterday's self-rating -> yesterday's log]
+           -> features -> XGBoost -> RF x2 -> SHAP
            -> habit inference -> Consistency/Resistency -> JITAI -> notifications
 
 Everything after the log write is best-effort: a failure is logged, the log is kept and analysis
@@ -24,7 +25,7 @@ from app.core.timeutil import local_now, time_bucket, utcnow
 from app.db.firestore import LogDoc, User, day_id, logs_col
 from app.domain.enums import AnalysisStatus, Friction, Level, NotificationKind, Stress
 from app.ml.registry import ModelRegistry, get_registry
-from app.schemas.log import DailyLogIn
+from app.schemas.log import DailyLogIn, OutcomeIn
 from app.services import habits as habit_service
 from app.services import notifications as notif
 from app.services.features import FEATURE_DEFINITION_VERSION, LogPoint, compute_features
@@ -100,10 +101,46 @@ def submit_log(user: User, data: DailyLogIn) -> LogDoc:
             )
 
     _upsert(get_db().transaction())  # committed before any ML runs (NFR-R1)
+    if data.yesterday is not None:
+        record_outcome(user, today - timedelta(days=1), data.yesterday)
     analyse_log(user, today)
     lg = get_log(user, today)
     assert lg is not None
     return lg
+
+
+# ---------------- retraining labels (next-day self-report) ----------------
+OUTCOME_FIELDS = ("productivity", "focus", "friction")
+
+
+def record_outcome(user: User, log_date: date, outcome: OutcomeIn) -> bool:
+    """Store the student's rating of `log_date` on that day's log, next to its inputs and prediction.
+
+    Best-effort: today's log is already committed, so a failure here is logged and never fails the
+    check-in. No log that day means no inputs to pair with, so the rating is dropped. Answering again
+    replaces the earlier rating; questions left blank keep their earlier answer.
+    """
+    ref = logs_col(user.uid).document(day_id(log_date))
+    try:
+        snap = ref.get()
+        if not snap.exists:
+            return False
+        old = (snap.to_dict() or {}).get("outcome") or {}
+        new = {k: (getattr(outcome, k).value if getattr(outcome, k) else old.get(k)) for k in OUTCOME_FIELDS}
+        ref.update({"outcome": {**new, "source": "next_day_self_report", "recorded_at": utcnow()}})
+        return True
+    except Exception:
+        log.exception("outcome_record_failed day=%s", log_date)
+        return False
+
+
+def outcome_prompt(user: User) -> dict[str, Any]:
+    """Which day the "How did yesterday go?" question is about (None if yesterday wasn't logged)."""
+    yesterday = local_now(user.timezone).date() - timedelta(days=1)
+    lg = get_log(user, yesterday)
+    if lg is None:
+        return {"log_date": None, "outcome": None}
+    return {"log_date": day_id(yesterday), "outcome": lg.data.get("outcome")}
 
 
 # ---------------- analysis ----------------

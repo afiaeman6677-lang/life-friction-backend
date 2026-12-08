@@ -68,7 +68,7 @@ Use `next` from `GET /auth/me` to decide where to send the user after login.
 |---|---|
 | After login / app start | `GET /auth/me` |
 | Onboarding | `PUT /profile` (once, at the end) |
-| Daily check-in | `GET /logs/today` (prefill when editing) → `POST /logs/daily` |
+| Daily check-in | `GET /logs/today` (prefill when editing) + `GET /logs/outcome-prompt` (show "How did yesterday go?") → `POST /logs/daily` |
 | Dashboard | `GET /dashboard/current` |
 | Forecast | `GET /dashboard/forecast` |
 | Reports | `GET /reports/weekly?week_start=YYYY-MM-DD` (Monday, optional), `GET /scores/consistency?days=30`, `GET /logs?limit=30` |
@@ -95,6 +95,27 @@ The frontend already marks each place with `// TODO(API): METHOD /path` (see `TO
 | `progress` | `Nothing started` · `Partially done` · `Most tasks done` |
 
 One log per day: sending again the same day **overwrites** today's answers. Past days can't be edited.
+
+**Optional: "How did yesterday go?" (retraining labels).** The student's own rating of yesterday is
+the ground truth used to retrain the models later. Call `GET /logs/outcome-prompt`:
+```json
+{ "log_date": "2026-12-07", "outcome": null }
+```
+- `log_date: null` means yesterday has no check-in, so **hide the question** (there are no inputs to pair it with).
+- `outcome` holds an earlier answer (`productivity`, `focus`, `friction`, `recorded_at`) for prefill.
+
+Send the answers inside the normal check-in. Every question is optional, but don't send an empty `{}`:
+```json
+{ "sleep_hours": 6.5, "stress": "Medium", "workload": "Heavy", "mood": "Neutral", "progress": "Partially done",
+  "yesterday": { "productivity": "Low", "focus": "Medium", "friction": "Fatigue" } }
+```
+| Field | Allowed |
+|---|---|
+| `yesterday.productivity`, `yesterday.focus` | `Low` · `Medium` · `High` |
+| `yesterday.friction` | `Fatigue` · `Distraction` · `Low Motivation` · `Cognitive Overload` · `None` ("nothing really") |
+
+The rating is stored on **yesterday's** log (next to that day's inputs and prediction) and appears as
+`outcome` in `GET /logs`. Leaving a question out keeps its earlier answer. It never fails the check-in.
 
 **Onboarding:** `PUT /profile`
 ```json
