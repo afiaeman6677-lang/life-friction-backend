@@ -131,7 +131,7 @@ The rating is stored on **yesterday's** log (next to that day's inputs and predi
 | Call | Body |
 |---|---|
 | `PATCH /auth/me` | any of `full_name`, `timezone`, `notifications_enabled`, `retraining_consent` |
-| `POST /habits` | `{ "habit_id": "<id from /habits/catalogue>" }` (max 5 positive, 5 negative) |
+| `POST /habits` | `{ "habit_id": "<id from /habits/catalogue>" }`, or the student's own habit: `{ "name": "Read for 20 minutes", "kind": "positive" }` (name up to 60 characters; max 5 positive, 5 negative) |
 | `PUT /habits/{id}/check` | `{ "status": "done" }` for positive habits; `"resisted"` / `"fell"` for negative ones; `null` clears it |
 | `POST /interventions/{id}/acted` | `{ "acted_on": true }` (`id` = `analysis.intervention.id`, which is the log date) → `204` |
 | `POST /notifications/read` | `{ "ids": ["..."] }`; empty list = mark all read → `204` |

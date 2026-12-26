@@ -101,7 +101,7 @@ If the models are missing or fail, the log is still saved, the dashboard shows
 ```
 users/{uid}                       profile, settings, onboarding answers
 users/{uid}/logs/{YYYY-MM-DD}     check-in + embedded features, analysis (+SHAP), scores, intervention
-users/{uid}/habits/{code}         tracked habits (codes from the approved catalogue)
+users/{uid}/habits/{code}         tracked habits (catalogue codes, or own_... for the student's own)
 users/{uid}/habit_checks/{date}   {checks: {code: {status, source}}}
 users/{uid}/chat/{id}             AI Coach messages (encrypted)
 users/{uid}/notifications/{key}   in-app notifications

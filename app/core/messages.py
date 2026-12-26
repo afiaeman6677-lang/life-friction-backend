@@ -38,6 +38,9 @@ MSG = {
     "OUTCOME_EMPTY": "Answer at least one question about yesterday, or skip that section.",
     "KEEP_ONE_NEGATIVE": "Keep at least one negative habit so your Resistency Score can be calculated.",
     "HABIT_ALREADY_TRACKED": "You're already tracking this habit.",
+    "HABIT_NAME_EMPTY": "Please type a name for your habit.",
+    "HABIT_NAME_TOO_LONG": "Please keep habit names under 60 characters.",
+    "OWN_HABIT_DESCRIPTION": "Your own habit",
     "MSG_TOO_LONG": "Please keep messages under 1,000 characters.",
     "CHAT_RATE_LIMIT": "You've sent a lot of messages. Take a short break and come back in a few minutes.",
     "CRISIS_CARD": (

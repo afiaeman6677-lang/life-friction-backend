@@ -113,7 +113,11 @@ def habit_catalogue(user: CurrentUser) -> list[dict]:
 
 @router.post("/habits", response_model=HabitsOut, status_code=status.HTTP_201_CREATED, tags=["habits"])
 def add_habit(body: AddHabitIn, user: CurrentUser) -> dict:
-    habit_service.add_habit(user, body.habit_id)
+    if body.habit_id is not None:
+        habit_service.add_habit(user, body.habit_id)
+    else:
+        assert body.name is not None and body.kind is not None  # AddHabitIn guarantees it
+        habit_service.add_own_habit(user, body.name, body.kind)
     return habit_service.list_habits(user)
 
 

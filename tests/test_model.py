@@ -4,6 +4,7 @@ Covers SRS NFR-ML1 (friction macro-F1), FR-12 (probabilities), FR-14 (SHAP addit
 NFR-P4 (inference latency) and training-inference consistency (risk R-02).
 """
 
+import itertools
 import json
 import time
 
@@ -11,7 +12,7 @@ import numpy as np
 import pytest
 
 from app.core.config import settings
-from app.domain.enums import Friction, Level, Mood, Progress, Stress, Workload
+from app.domain.enums import Friction, Level, Mood, Progress, Stress, Workload, level_from_score
 from app.ml.registry import LEVEL_VALUE, get_registry
 from app.ml.schema import BASE_FEATURES, LEVEL_CLASSES, RF_FEATURES, SCHEMA_VERSION, encode_base, encode_rf
 from tests.conftest import MODELS_AVAILABLE
@@ -71,7 +72,14 @@ def test_tc_m05_probabilities_are_valid(reg) -> None:  # type: ignore[no-untyped
     for tr in (out.productivity, out.focus):
         assert abs(sum(tr.probs.values()) - 1) < 1e-3
         assert tr.level in Level and 0 <= tr.pct <= 100  # FR-16: integer 0-100
-        assert tr.level.value == max(tr.probs, key=tr.probs.get)  # level = most likely class
+
+
+def test_level_always_matches_the_score_bands(reg) -> None:  # type: ignore[no-untyped-def]
+    """BR-04 (client ranges): 0-40 Low, 41-70 Medium, 71-100 High, for every kind of check-in."""
+    for sleep, stress, workload, progress, mood in itertools.product((4, 7, 10), Stress, Workload, Progress, Mood):
+        out = reg.predict(sleep, stress, workload, progress, mood, explain=False)
+        for tr in (out.productivity, out.focus):
+            assert tr.level == level_from_score(tr.pct)
 
 
 def test_tc_m06_predictions_are_deterministic(reg) -> None:  # type: ignore[no-untyped-def]

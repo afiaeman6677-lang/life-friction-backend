@@ -4,7 +4,8 @@
 users/{uid}                          profile + settings (+ onboarding answers in `profile`)
 users/{uid}/logs/{YYYY-MM-DD}        daily check-in. Doc id = local date => one log per day (BR-01).
                                      Embeds the derived results: features, analysis (+SHAP), scores, intervention
-users/{uid}/habits/{habit_code}      tracked habits (code from the approved catalogue)
+users/{uid}/habits/{habit_code}      tracked habits (code from the approved catalogue, or "own_..." for a
+                                     habit the student wrote, which also stores its name + kind)
 users/{uid}/habit_checks/{date}      {"checks": {habit_code: {status, source, updated_at}}}
 users/{uid}/chat/{auto-id}           AI Coach messages, content encrypted (NFR-S3)
 users/{uid}/notifications/{key}      in-app notifications; doc id = dedupe key (BR-09 caps)
@@ -21,6 +22,7 @@ from google.cloud.firestore import CollectionReference, DocumentReference
 
 from app.core.firebase import get_db
 from app.core.timeutil import ensure_aware
+from app.domain.enums import level_from_score
 
 
 def user_ref(uid: str) -> DocumentReference:
@@ -120,7 +122,10 @@ class LogDoc:
         return self.data.get("analysis") or {}
 
     def target(self, name: str) -> dict[str, Any]:
-        return self.analysis.get(name) or {}
+        """Stored prediction, with the level taken from its score (BR-04). Logs analysed before the level
+        followed the score hold the most likely class instead, which can disagree with the bands."""
+        t = self.analysis.get(name) or {}
+        return {**t, "level": level_from_score(t["pct"]).value} if t.get("pct") is not None else t
 
     def pct(self, name: str) -> int | None:
         return self.target(name).get("pct")

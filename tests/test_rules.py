@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from app.core.timeutil import local_now, time_bucket
+from app.db.firestore import LogDoc
 from app.domain.enums import (
     Friction,
     HabitKind,
@@ -87,6 +88,9 @@ def test_time_bucket_uses_student_timezone() -> None:
     [(0, Level.LOW), (40, Level.LOW), (41, Level.MEDIUM), (70, Level.MEDIUM), (71, Level.HIGH), (100, Level.HIGH)],
 )
 def test_level_bands(score: int, lvl: Level) -> None:
+    # An old log whose stored label disagrees with its score is read with the right level.
+    old = LogDoc(date(2026, 12, 1), {"analysis": {"focus": {"level": "stale", "pct": score}}})
+    assert old.target("focus")["level"] == lvl.value
     assert level_from_score(score) == lvl
 
 

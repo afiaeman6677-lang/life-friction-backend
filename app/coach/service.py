@@ -42,8 +42,8 @@ def build_context(user: User) -> CoachContext:
     _, consistency = current_consistency(all_log_dates(user), eligible_from(user), local_today(user.timezone))
     return CoachContext(
         friction=a.get("friction_type"),
-        productivity=(a.get("productivity") or {}).get("level"),
-        focus=(a.get("focus") or {}).get("level"),
+        productivity=latest.target("productivity").get("level") if latest else None,
+        focus=latest.target("focus").get("level") if latest else None,
         consistency=consistency,
         resistency=habit_service.user_resistency(user),
         procrastination_risk=f.get("procrastination_risk"),

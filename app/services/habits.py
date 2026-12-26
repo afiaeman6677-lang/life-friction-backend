@@ -1,13 +1,15 @@
 """Habits & Resistency (FR-08, FR-24, BR-06, BR-07, UC-08) on Firestore.
 
-The approved catalogue lives in code (CATALOGUE); a student's tracked habits are
-users/{uid}/habits/{code}; daily ticks are users/{uid}/habit_checks/{date}.checks.{code}.
+The approved catalogue lives in code (CATALOGUE). Habits a student writes get an "own_..." code and keep
+their name + kind in their document. Tracked habits are users/{uid}/habits/{code};
+daily ticks are users/{uid}/habit_checks/{date}.checks.{code}.
 """
 
 from collections.abc import Callable, Iterable
 from datetime import date, timedelta
 from statistics import mean
 from typing import Any
+from uuid import uuid4
 
 from google.cloud.firestore import DELETE_FIELD, FieldFilter
 
@@ -117,14 +119,31 @@ ALLOWED_STATUS = {
     HabitKind.POSITIVE: {HabitStatus.DONE, HabitStatus.FELL},
     HabitKind.NEGATIVE: {HabitStatus.RESISTED, HabitStatus.FELL},
 }
+MAX_OWN_NAME_LENGTH = 60  # same limit as the input on the Habits page
 MIN_LOGS_FOR_STATEMENTS = 7  # BR-03
 MIN_OBS_PER_GROUP = 3
 STATEMENT_WINDOW_DAYS = 90
 
 
-def _kind(code: str) -> HabitKind | None:
-    h = BY_CODE.get(code)
-    return HabitKind(h["kind"]) if h else None
+Defs = dict[str, dict[str, Any]]
+
+
+def _load(user: User) -> tuple[Defs, list[str]]:
+    """Definitions of every habit this student can have (catalogue + own, removed ones included so their
+    history still counts), and the codes tracked now, oldest first."""
+    docs = {s.id: (s.to_dict() or {}) for s in habits_col(user.uid).stream()}
+    defs = dict(BY_CODE)
+    for code, d in docs.items():
+        if d.get("is_own"):
+            defs[code] = {
+                "code": code,
+                "name": d["name"],
+                "kind": HabitKind(d["kind"]),
+                "icon": "sparkles",
+                "description": MSG["OWN_HABIT_DESCRIPTION"],
+            }
+    active = [(c, d) for c, d in docs.items() if d.get("is_active") and c in defs]
+    return defs, [c for c, _ in sorted(active, key=lambda r: (r[1].get("created_at"), r[0]))]
 
 
 def add_default_habits(user: User) -> None:
@@ -141,23 +160,50 @@ def add_default_habits(user: User) -> None:
 
 
 def active_codes(user: User) -> list[str]:
-    snaps = habits_col(user.uid).where(filter=FieldFilter("is_active", "==", True)).stream()
-    rows = sorted(((s.id, s.to_dict() or {}) for s in snaps), key=lambda r: (r[1].get("created_at"), r[0]))
-    return [code for code, _ in rows if code in BY_CODE]
+    return _load(user)[1]
 
 
-def _active_count(codes: Iterable[str], kind: HabitKind) -> int:
-    return sum(1 for c in codes if _kind(c) == kind)
+def _active_count(defs: Defs, codes: Iterable[str], kind: HabitKind) -> int:
+    return sum(1 for c in codes if defs[c]["kind"] == kind)
+
+
+def add_own_habit(user: User, name: str, kind: HabitKind) -> None:
+    """Track a habit the student typed. A name they already have (or a suggested one) reuses that habit."""
+    name = " ".join(name.split())
+    if not name:
+        raise bad_request("habit_name_empty", MSG["HABIT_NAME_EMPTY"])
+    if len(name) > MAX_OWN_NAME_LENGTH:
+        raise bad_request("habit_name_too_long", MSG["HABIT_NAME_TOO_LONG"])
+    defs, active = _load(user)
+    same = next((c for c, h in defs.items() if h["kind"] == kind and h["name"].casefold() == name.casefold()), None)
+    if same is not None:
+        add_habit(user, same)
+        return
+    if _active_count(defs, active, kind) >= settings.max_habits_per_kind:
+        raise bad_request("habit_limit", MSG["MSG-14"])
+    code = f"own_{uuid4().hex}"
+    habits_col(user.uid).document(code).set(
+        {
+            "code": code,
+            "is_own": True,
+            "name": name,
+            "kind": kind.value,
+            "is_active": True,
+            "added_on": day_id(local_today(user.timezone)),
+            "removed_on": None,
+            "created_at": utcnow(),
+        }
+    )
 
 
 def add_habit(user: User, code: str) -> None:
-    habit = BY_CODE.get(code)
+    defs, active = _load(user)
+    habit = defs.get(code)
     if habit is None:
         raise not_found()
-    active = active_codes(user)
     if code in active:
         raise bad_request("habit_already_tracked", MSG["HABIT_ALREADY_TRACKED"])
-    if _active_count(active, habit["kind"]) >= settings.max_habits_per_kind:
+    if _active_count(defs, active, habit["kind"]) >= settings.max_habits_per_kind:
         raise bad_request("habit_limit", MSG["MSG-14"])
     ref = habits_col(user.uid).document(code)
     today = day_id(local_today(user.timezone))
@@ -168,20 +214,20 @@ def add_habit(user: User, code: str) -> None:
 
 
 def remove_habit(user: User, code: str) -> None:
-    active = active_codes(user)
+    defs, active = _load(user)
     if code not in active:
         raise not_found()
-    if _kind(code) == HabitKind.NEGATIVE and _active_count(active, HabitKind.NEGATIVE) <= 1:
+    if defs[code]["kind"] == HabitKind.NEGATIVE and _active_count(defs, active, HabitKind.NEGATIVE) <= 1:
         raise bad_request("keep_one_negative", MSG["KEEP_ONE_NEGATIVE"])
     habits_col(user.uid).document(code).update({"is_active": False, "removed_on": day_id(local_today(user.timezone))})
 
 
 def set_check(user: User, code: str, status: HabitStatus | None) -> None:
     """Record today's status (past days are read-only). None clears it back to "not recorded"."""
-    if code not in active_codes(user):
+    defs, active = _load(user)
+    if code not in active:
         raise not_found()
-    kind = _kind(code)
-    assert kind is not None
+    kind = defs[code]["kind"]
     if status is not None and status not in ALLOWED_STATUS[kind]:
         allowed = ", ".join(sorted(s.value for s in ALLOWED_STATUS[kind]))
         raise bad_request("invalid_status", f"Use one of: {allowed}.")
@@ -199,7 +245,7 @@ def apply_inference_rules(user: User, log_date: date, log: dict[str, Any]) -> No
     existing = ((ref.get().to_dict() or {}).get("checks")) or {}
     updates: dict[str, Any] = {}
     for code in active_codes(user):
-        rule = INFERENCE_RULES.get(BY_CODE[code].get("inference_rule") or "")
+        rule = INFERENCE_RULES.get(BY_CODE.get(code, {}).get("inference_rule") or "")
         if rule is None:
             continue
         current = existing.get(code)
@@ -222,18 +268,20 @@ def _all_checks(user: User) -> dict[str, dict[str, dict[str, Any]]]:
     return {s.id: ((s.to_dict() or {}).get("checks") or {}) for s in checks_col(user.uid).stream()}
 
 
-def user_resistency(user: User, checks: dict[str, dict[str, dict[str, Any]]] | None = None) -> int | None:
-    checks = _all_checks(user) if checks is None else checks
-    obs = [
-        HabitObservation(kind, HabitStatus(c["status"]))
+def user_resistency(user: User) -> int | None:
+    return _resistency(_load(user)[0], _all_checks(user))
+
+
+def _resistency(defs: Defs, checks: dict[str, dict[str, dict[str, Any]]]) -> int | None:
+    return resistency_score(
+        HabitObservation(defs[code]["kind"], HabitStatus(c["status"]))
         for day in checks.values()
         for code, c in day.items()
-        if (kind := _kind(code)) is not None
-    ]
-    return resistency_score(obs)
+        if code in defs
+    )
 
 
-def _impact_statements(user: User, codes: list[str], checks: dict) -> tuple[dict[str, str], str]:
+def _impact_statements(user: User, defs: Defs, codes: list[str], checks: dict) -> tuple[dict[str, str], str]:
     """Data-backed statement per habit + an overall insight (FR-24). Association, not causation."""
     since = day_id(local_today(user.timezone) - timedelta(days=STATEMENT_WINDOW_DAYS))
     pct_by_day: dict[str, int] = {}
@@ -244,7 +292,7 @@ def _impact_statements(user: User, codes: list[str], checks: dict) -> tuple[dict
     if len(pct_by_day) < MIN_LOGS_FOR_STATEMENTS:
         return {c: MSG["HABIT_LEARNING"] for c in codes}, MSG["HABIT_LEARNING"]
 
-    statements = {c: BY_CODE[c]["description"] for c in codes}
+    statements = {c: defs[c]["description"] for c in codes}
     best: tuple[float, str] | None = None
     good = {HabitStatus.DONE.value, HabitStatus.RESISTED.value}
     for code in codes:
@@ -257,10 +305,10 @@ def _impact_statements(user: User, codes: list[str], checks: dict) -> tuple[dict
         if len(with_) < MIN_OBS_PER_GROUP or len(without) < MIN_OBS_PER_GROUP:
             continue
         a, b = round(mean(with_)), round(mean(without))
-        verb = "did" if _kind(code) == HabitKind.POSITIVE else "resisted"
+        verb = "did" if defs[code]["kind"] == HabitKind.POSITIVE else "resisted"
         statements[code] = f"On days you {verb} this, your productivity averaged {a} vs {b} on other days."
         if best is None or abs(a - b) > best[0]:
-            best = (abs(a - b), BY_CODE[code]["name"])
+            best = (abs(a - b), defs[code]["name"])
     insight = (
         f"Your productivity is most associated with: {best[1]}."
         if best
@@ -270,13 +318,13 @@ def _impact_statements(user: User, codes: list[str], checks: dict) -> tuple[dict
 
 
 def list_habits(user: User) -> dict[str, Any]:
-    codes = active_codes(user)
+    defs, codes = _load(user)
     checks = _all_checks(user)
     today = checks.get(day_id(local_today(user.timezone)), {})
-    statements, insight = _impact_statements(user, codes, checks)
+    statements, insight = _impact_statements(user, defs, codes, checks)
     out: dict[str, list] = {"positive": [], "negative": []}
     for code in codes:
-        h, chk = BY_CODE[code], today.get(code)
+        h, chk = defs[code], today.get(code)
         out[HabitKind(h["kind"]).value].append(
             {
                 "id": code,
@@ -291,7 +339,7 @@ def list_habits(user: User) -> dict[str, Any]:
         )
     return {
         **out,
-        "resistency": user_resistency(user, checks),
+        "resistency": _resistency(defs, checks),
         "ai_insight": insight,
         "max_per_kind": settings.max_habits_per_kind,
     }

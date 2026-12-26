@@ -185,6 +185,50 @@ def test_habit_limit_of_five(client: TestClient) -> None:
     assert len(client.get("/api/habits", headers=h).json()["negative"]) == 5
 
 
+def test_own_habits(client: TestClient, no_models: None) -> None:
+    h = make_user(client)
+    add = lambda name, kind: client.post("/api/habits", headers=h, json={"name": name, "kind": kind})  # noqa: E731
+
+    r = add("  Read for   20 minutes ", "positive")
+    assert r.status_code == 201, r.text
+    own = r.json()["positive"][-1]
+    assert own["name"] == "Read for 20 minutes" and own["kind"] == "positive"
+    assert add("read for 20 MINUTES", "positive").json()["code"] == "habit_already_tracked"
+    assert add("One more", "positive").json()["message"] == MSG["MSG-14"]  # own habits count towards the 5
+
+    # Ticked, removed and re-added like any other habit.
+    r = client.put(f"/api/habits/{own['id']}/check", headers=h, json={"status": "done"})
+    assert r.json()["positive"][-1]["today_status"] == "done"
+    assert client.post("/api/logs/daily", headers=h, json=CHECKIN).status_code in (200, 201)
+    assert len(client.delete(f"/api/habits/{own['id']}", headers=h).json()["positive"]) == 4
+    assert add("Read for 20 minutes", "positive").json()["positive"][-1]["id"] == own["id"]
+
+    # An own negative habit counts towards Resistency, also after it is removed.
+    bad = add("Scrolling in bed", "negative").json()["negative"][-1]
+    r = client.put(f"/api/habits/{bad['id']}/check", headers=h, json={"status": "resisted"})
+    before = r.json()["resistency"]
+    assert before is not None
+    assert client.delete(f"/api/habits/{bad['id']}", headers=h).json()["resistency"] == before
+
+
+def test_own_habit_validation(client: TestClient) -> None:
+    h = make_user(client)
+    client.delete("/api/habits/morning_study", headers=h)
+    post = lambda body: client.post("/api/habits", headers=h, json=body)  # noqa: E731
+    assert post({"name": "   ", "kind": "positive"}).json()["message"] == MSG["HABIT_NAME_EMPTY"]
+    assert post({"name": "x" * 61, "kind": "positive"}).json()["message"] == MSG["HABIT_NAME_TOO_LONG"]
+    for bad in ({}, {"name": "Read"}, {"name": "Read", "kind": "other"}, {"habit_id": "late_phone", "name": "Read"}):
+        assert post(bad).json()["code"] == "validation_error"
+    # Typing the name of a suggested habit tracks the suggested one instead of a copy.
+    assert "morning_study" in [
+        x["id"] for x in post({"name": "morning study sessions", "kind": "positive"}).json()["positive"]
+    ]
+    # Private to the student who wrote it.
+    own = post({"name": "Read", "kind": "positive"}).json()["positive"][-1]["id"]
+    other = make_user(client, "other@example.com")
+    assert client.put(f"/api/habits/{own}/check", headers=other, json={"status": "done"}).status_code == 404
+
+
 def test_inference_rule_does_not_override_user_tick(client: TestClient, no_models: None) -> None:
     h = make_user(client)
     client.post("/api/logs/daily", headers=h, json={**CHECKIN, "sleep_hours": 8})

@@ -157,14 +157,14 @@ def _analysis_out(lg: LogDoc, best_bucket: str | None) -> dict[str, Any]:
     friction = a.get("friction_type")
     shap = a.get("shap") or {}
     ctx = _ctx(lg)
-    focus = a.get("focus", {}).get("level")
+    focus = lg.target("focus").get("level")
     risk = f.get("procrastination_risk")
     return {
         "status": status,
         "message": None if ready else MSG["MSG-12"],
         "model_version": a.get("model_version"),
-        "productivity": a.get("productivity") if ready else None,
-        "focus": a.get("focus") if ready else None,
+        "productivity": lg.target("productivity") or None if ready else None,
+        "focus": lg.target("focus") or None if ready else None,
         "friction": (
             {"label": friction, "confidence": a["friction_probs"][friction], "probs": a["friction_probs"]}
             if ready and friction

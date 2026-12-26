@@ -21,7 +21,7 @@ import shap
 from xgboost import XGBClassifier
 
 from app.core.config import settings
-from app.domain.enums import Friction, Level, Mood, Progress, Stress, Workload
+from app.domain.enums import Friction, Level, Mood, Progress, Stress, Workload, level_from_score
 from app.ml.schema import (
     BASE_FEATURES,
     FRICTION_CLASSES,
@@ -144,12 +144,12 @@ class ModelRegistry:
         results = {}
         for target, rf in self._rf.items():
             probs = rf.predict_proba(x)[0]
-            level = LEVEL_CLASSES[int(np.argmax(probs))]
             expected = float(sum(LEVEL_VALUE[lv] * p for lv, p in zip(LEVEL_CLASSES, probs, strict=True)))
+            pct = round(expected / 2 * 100)
             tr = TargetResult(
-                level=level,
+                level=level_from_score(pct),  # BR-04: the level always matches the score shown next to it
                 probs={lv.value: round(float(p), 4) for lv, p in zip(LEVEL_CLASSES, probs, strict=True)},
-                pct=round(expected / 2 * 100),
+                pct=pct,
             )
             if explain:
                 try:
