@@ -1,0 +1,618 @@
+{
+  "friction": {
+    "data": "Kaggle Student Productivity dataset, weak labels from expert rules",
+    "params": {
+      "n_estimators": 200,
+      "max_depth": 4,
+      "learning_rate": 0.1
+    },
+    "rule_coverage": {
+      "labelled_rows": 2910,
+      "total_rows": 20000,
+      "class_counts": {
+        "Fatigue": 1855,
+        "Cognitive Overload": 704,
+        "Distraction": 259,
+        "Low Motivation": 92
+      }
+    },
+    "split": {
+      "train": 14000,
+      "val": 3000,
+      "test": 3000
+    },
+    "baseline_logreg_test": {
+      "n": 438,
+      "accuracy": 0.9132,
+      "macro_f1": 0.788,
+      "per_class": {
+        "Fatigue": {
+          "precision": 1.0,
+          "recall": 0.9245,
+          "f1-score": 0.9607,
+          "support": 278.0
+        },
+        "Distraction": {
+          "precision": 0.8485,
+          "recall": 0.7,
+          "f1-score": 0.7671,
+          "support": 40.0
+        },
+        "Low Motivation": {
+          "precision": 0.4286,
+          "recall": 0.6429,
+          "f1-score": 0.5143,
+          "support": 14.0
+        },
+        "Cognitive Overload": {
+          "precision": 0.8346,
+          "recall": 1.0,
+          "f1-score": 0.9099,
+          "support": 106.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          257,
+          0,
+          0,
+          21
+        ],
+        [
+          0,
+          28,
+          12,
+          0
+        ],
+        [
+          0,
+          5,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          106
+        ]
+      ]
+    },
+    "validation": {
+      "n": 436,
+      "accuracy": 0.9037,
+      "macro_f1": 0.793,
+      "per_class": {
+        "Fatigue": {
+          "precision": 0.9922,
+          "recall": 0.9068,
+          "f1-score": 0.9476,
+          "support": 279.0
+        },
+        "Distraction": {
+          "precision": 0.8333,
+          "recall": 0.7895,
+          "f1-score": 0.8108,
+          "support": 38.0
+        },
+        "Low Motivation": {
+          "precision": 0.5,
+          "recall": 0.5714,
+          "f1-score": 0.5333,
+          "support": 14.0
+        },
+        "Cognitive Overload": {
+          "precision": 0.7984,
+          "recall": 0.981,
+          "f1-score": 0.8803,
+          "support": 105.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          253,
+          0,
+          0,
+          26
+        ],
+        [
+          0,
+          30,
+          8,
+          0
+        ],
+        [
+          0,
+          6,
+          8,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          103
+        ]
+      ]
+    },
+    "test": {
+      "n": 438,
+      "accuracy": 0.9201,
+      "macro_f1": 0.8124,
+      "per_class": {
+        "Fatigue": {
+          "precision": 0.9923,
+          "recall": 0.9245,
+          "f1-score": 0.9572,
+          "support": 278.0
+        },
+        "Distraction": {
+          "precision": 0.8333,
+          "recall": 0.875,
+          "f1-score": 0.8537,
+          "support": 40.0
+        },
+        "Low Motivation": {
+          "precision": 0.5833,
+          "recall": 0.5,
+          "f1-score": 0.5385,
+          "support": 14.0
+        },
+        "Cognitive Overload": {
+          "precision": 0.832,
+          "recall": 0.9811,
+          "f1-score": 0.9004,
+          "support": 106.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          257,
+          0,
+          0,
+          21
+        ],
+        [
+          0,
+          35,
+          5,
+          0
+        ],
+        [
+          0,
+          7,
+          7,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          104
+        ]
+      ]
+    },
+    "survey_check": {
+      "question": "Q15: 'When your studying starts going badly, what usually happens FIRST?'",
+      "rows": 194,
+      "class_counts": {
+        "Fatigue": 56,
+        "Low Motivation": 56,
+        "Distraction": 49,
+        "Cognitive Overload": 33
+      },
+      "chance_macro_f1": 0.25,
+      "xgboost_cv_from_5_checkin_inputs": {
+        "macro_f1_mean": 0.2422,
+        "macro_f1_std": 0.0577,
+        "folds": 25
+      },
+      "logreg_cv_from_5_checkin_inputs": {
+        "macro_f1_mean": 0.2466,
+        "macro_f1_std": 0.0612,
+        "folds": 25
+      },
+      "agreement_rule_model_vs_self_report": 0.2732,
+      "conclusion": "Self-reported friction is not predictable from the check-in answers, so friction is trained on expert-rule labels (team decision, 2026-12-07)."
+    }
+  },
+  "productivity": {
+    "params": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": "balanced",
+      "criterion": "gini",
+      "max_depth": 5,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 300,
+      "n_jobs": 1,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "split": {
+      "train": 156,
+      "test": 40,
+      "seed": 42
+    },
+    "class_counts": {
+      "Low": 50,
+      "Medium": 131,
+      "High": 15
+    },
+    "majority_baseline_test_accuracy": 0.675,
+    "majority_baseline_test_macro_f1": 0.2687,
+    "baseline_logreg_test": {
+      "n": 40,
+      "accuracy": 0.4,
+      "macro_f1": 0.3069,
+      "per_class": {
+        "Low": {
+          "precision": 0.3529,
+          "recall": 0.6,
+          "f1-score": 0.4444,
+          "support": 10.0
+        },
+        "Medium": {
+          "precision": 0.6667,
+          "recall": 0.3704,
+          "f1-score": 0.4762,
+          "support": 27.0
+        },
+        "High": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          6,
+          2,
+          2
+        ],
+        [
+          11,
+          10,
+          6
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ]
+    },
+    "baseline_logreg_cv_repeated_5x5_train": {
+      "macro_f1_mean": 0.4386,
+      "macro_f1_std": 0.061,
+      "folds": 25
+    },
+    "validation": {
+      "n": 156,
+      "accuracy": 0.5897,
+      "macro_f1": 0.4871,
+      "per_class": {
+        "Low": {
+          "precision": 0.3611,
+          "recall": 0.325,
+          "f1-score": 0.3421,
+          "support": 40.0
+        },
+        "Medium": {
+          "precision": 0.7087,
+          "recall": 0.7019,
+          "f1-score": 0.7053,
+          "support": 104.0
+        },
+        "High": {
+          "precision": 0.3529,
+          "recall": 0.5,
+          "f1-score": 0.4138,
+          "support": 12.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          13,
+          25,
+          2
+        ],
+        [
+          22,
+          73,
+          9
+        ],
+        [
+          1,
+          5,
+          6
+        ]
+      ],
+      "method": "5-fold out-of-fold predictions on the train split"
+    },
+    "cv_repeated_5x5_train": {
+      "macro_f1_mean": 0.4905,
+      "macro_f1_std": 0.1114,
+      "folds": 25
+    },
+    "test": {
+      "n": 40,
+      "accuracy": 0.7,
+      "macro_f1": 0.4716,
+      "per_class": {
+        "Low": {
+          "precision": 0.6,
+          "recall": 0.6,
+          "f1-score": 0.6,
+          "support": 10.0
+        },
+        "Medium": {
+          "precision": 0.8148,
+          "recall": 0.8148,
+          "f1-score": 0.8148,
+          "support": 27.0
+        },
+        "High": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          6,
+          2,
+          2
+        ],
+        [
+          4,
+          22,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ]
+    },
+    "feature_importance": {
+      "mood": 0.2738,
+      "sleep_hours": 0.1709,
+      "stress": 0.1602,
+      "progress": 0.1434,
+      "workload": 0.1089,
+      "friction_distraction": 0.0539,
+      "friction_cognitive_overload": 0.0439,
+      "friction_low_motivation": 0.0267,
+      "friction_fatigue": 0.0184
+    },
+    "data": "LifeFriction student survey, labels = students' own ratings (Q16 / Q17)"
+  },
+  "focus": {
+    "params": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": "balanced",
+      "criterion": "gini",
+      "max_depth": 5,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 10,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 300,
+      "n_jobs": 1,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "split": {
+      "train": 156,
+      "test": 40,
+      "seed": 42
+    },
+    "class_counts": {
+      "Low": 32,
+      "Medium": 143,
+      "High": 21
+    },
+    "majority_baseline_test_accuracy": 0.725,
+    "majority_baseline_test_macro_f1": 0.2802,
+    "baseline_logreg_test": {
+      "n": 40,
+      "accuracy": 0.525,
+      "macro_f1": 0.5042,
+      "per_class": {
+        "Low": {
+          "precision": 0.3125,
+          "recall": 0.7143,
+          "f1-score": 0.4348,
+          "support": 7.0
+        },
+        "Medium": {
+          "precision": 0.8125,
+          "recall": 0.4483,
+          "f1-score": 0.5778,
+          "support": 29.0
+        },
+        "High": {
+          "precision": 0.375,
+          "recall": 0.75,
+          "f1-score": 0.5,
+          "support": 4.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          5,
+          2,
+          0
+        ],
+        [
+          11,
+          13,
+          5
+        ],
+        [
+          0,
+          1,
+          3
+        ]
+      ]
+    },
+    "baseline_logreg_cv_repeated_5x5_train": {
+      "macro_f1_mean": 0.4119,
+      "macro_f1_std": 0.0864,
+      "folds": 25
+    },
+    "validation": {
+      "n": 156,
+      "accuracy": 0.4359,
+      "macro_f1": 0.3677,
+      "per_class": {
+        "Low": {
+          "precision": 0.2,
+          "recall": 0.36,
+          "f1-score": 0.2571,
+          "support": 25.0
+        },
+        "Medium": {
+          "precision": 0.7576,
+          "recall": 0.4386,
+          "f1-score": 0.5556,
+          "support": 114.0
+        },
+        "High": {
+          "precision": 0.2,
+          "recall": 0.5294,
+          "f1-score": 0.2903,
+          "support": 17.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          9,
+          10,
+          6
+        ],
+        [
+          34,
+          50,
+          30
+        ],
+        [
+          2,
+          6,
+          9
+        ]
+      ],
+      "method": "5-fold out-of-fold predictions on the train split"
+    },
+    "cv_repeated_5x5_train": {
+      "macro_f1_mean": 0.3708,
+      "macro_f1_std": 0.0993,
+      "folds": 25
+    },
+    "test": {
+      "n": 40,
+      "accuracy": 0.45,
+      "macro_f1": 0.4313,
+      "per_class": {
+        "Low": {
+          "precision": 0.4375,
+          "recall": 1.0,
+          "f1-score": 0.6087,
+          "support": 7.0
+        },
+        "Medium": {
+          "precision": 0.8182,
+          "recall": 0.3103,
+          "f1-score": 0.45,
+          "support": 29.0
+        },
+        "High": {
+          "precision": 0.1538,
+          "recall": 0.5,
+          "f1-score": 0.2353,
+          "support": 4.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          9,
+          9,
+          11
+        ],
+        [
+          0,
+          2,
+          2
+        ]
+      ]
+    },
+    "feature_importance": {
+      "mood": 0.2331,
+      "progress": 0.2236,
+      "stress": 0.1632,
+      "sleep_hours": 0.1168,
+      "friction_low_motivation": 0.0768,
+      "workload": 0.0722,
+      "friction_distraction": 0.053,
+      "friction_cognitive_overload": 0.0453,
+      "friction_fatigue": 0.0159
+    },
+    "data": "LifeFriction student survey, labels = students' own ratings (Q16 / Q17)"
+  },
+  "meta": {
+    "datasets": {
+      "friction": {
+        "file": "Student-Productivity-data.csv",
+        "rows": 20000
+      },
+      "productivity_focus": {
+        "file": "survey_responses.csv",
+        "rows": 200
+      }
+    },
+    "split": {
+      "seed": 42,
+      "friction": {
+        "train": 14000,
+        "val": 3000,
+        "test": 3000
+      },
+      "survey_test_size": 0.2
+    },
+    "trained_at": "2026-12-07T07:34:12+00:00",
+    "python": "3.11.9",
+    "packages": {
+      "scikit-learn": "1.9.1",
+      "xgboost": "3.2.0",
+      "shap": "0.51.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.1"
+    },
+    "seconds": 42.5
+  }
+}

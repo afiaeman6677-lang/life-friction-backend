@@ -20,5 +20,8 @@ secrets/
 # Real student data exported from the app (training/export_outcomes.py). Never commit.
 data/app_outcomes*.csv
 
-# Trained models: regenerate with `uv run python -m training.train` (~5 s)
-artifacts/
+# Trained models: regenerate with `uv run python -m training.train` (~5 s).
+# The model files stay out of git; the results reports (aggregate numbers only) are tracked.
+artifacts/*/*
+!artifacts/v2/metrics.json
+!artifacts/v2/model_card.md
